@@ -9,13 +9,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
 
 from .hash_engine import HashEngineConfig
 from .vector_engine import VectorEngineConfig
-from .pipeline import PipelineConfig, SimilarityPipeline  # noqa: F401
+from .pipeline import PipelineConfig, SimilarityPipeline
 
 
 def parse_args() -> argparse.Namespace:
@@ -99,6 +100,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="清空特征库后重新计算",
     )
+    parser.add_argument(
+        "--output-json",
+        type=Path,
+        default=None,
+        help="将结果导出为 JSON 文件",
+    )
 
     return parser.parse_args()
 
@@ -152,6 +159,31 @@ def main():
     # 打印结果
     pipeline.print_results(results)
     print(f"\n⏱️ 总耗时: {elapsed:.2f} 秒")
+
+    # 导出 JSON
+    if args.output_json:
+        export_data = {
+            "mode": args.mode,
+            "total_images": len(pipeline.discover_images(args.directory, not args.no_recursive)),
+            "elapsed_seconds": round(elapsed, 3),
+            "results": [
+                {
+                    "path_a": str(r.path_a),
+                    "path_b": str(r.path_b),
+                    "hash_distance": r.hash_distance,
+                    "cosine_similarity": round(r.cosine_similarity, 6) if r.cosine_similarity is not None else None,
+                    "euclidean_distance": round(r.euclidean_distance, 6) if r.euclidean_distance is not None else None,
+                    "refined_score": round(r.refined_score, 6) if r.refined_score is not None else None,
+                    "best_score": round(r.best_score, 6),
+                    "method": r.method,
+                }
+                for r in results
+            ],
+        }
+        args.output_json.parent.mkdir(parents=True, exist_ok=True)
+        with open(args.output_json, "w", encoding="utf-8") as f:
+            json.dump(export_data, f, ensure_ascii=False, indent=2)
+        print(f"\n📄 结果已导出: {args.output_json}")
 
 
 if __name__ == "__main__":
