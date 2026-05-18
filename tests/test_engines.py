@@ -616,3 +616,68 @@ class TestPipeline:
         pipeline = SimilarityPipeline()
         results = pipeline.run(image_paths=[tmp_image_dir / "red.png"])
         assert results == []
+
+
+# ─── 测试: find_similar 便捷函数 ───
+
+
+class TestFindSimilar:
+
+    def test_find_similar_basic(self, tmp_image_dir: Path):
+        """find_similar 基本调用"""
+        from src import find_similar
+
+        results = find_similar(tmp_image_dir, mode="vector_only", threshold=0.95)
+        assert isinstance(results, list)
+        # shapes_1 和 shapes_2 完全相同，应被检出
+        pair_names = {
+            (r.path_a.name, r.path_b.name) for r in results
+        }
+        assert ("shapes_1.png", "shapes_2.png") in pair_names or \
+               ("shapes_2.png", "shapes_1.png") in pair_names
+
+    def test_find_similar_hash_only(self, tmp_image_dir: Path):
+        from src import find_similar
+
+        results = find_similar(
+            tmp_image_dir,
+            mode="hash_only",
+            threshold=0.5,
+            hash_type="dhash",
+            hash_threshold=10,
+        )
+        assert isinstance(results, list)
+
+    def test_find_similar_hybrid(self, tmp_image_dir: Path):
+        from src import find_similar
+
+        results = find_similar(
+            tmp_image_dir,
+            mode="hybrid",
+            threshold=0.8,
+            hash_threshold=20,
+        )
+        assert isinstance(results, list)
+
+    def test_find_similar_string_path(self, tmp_image_dir: Path):
+        """支持字符串路径"""
+        from src import find_similar
+
+        results = find_similar(str(tmp_image_dir), mode="vector_only", threshold=0.99)
+        assert isinstance(results, list)
+
+    def test_find_similar_empty_dir(self, tmp_path: Path):
+        from src import find_similar
+
+        results = find_similar(tmp_path, mode="hash_only", threshold=0.5)
+        assert results == []
+
+    def test_find_similar_creates_cache(self, tmp_image_dir: Path):
+        """find_similar 应在目录内创建缓存文件"""
+        from src import find_similar
+
+        cache_path = tmp_image_dir / ".image_sim_cache.pkl"
+        assert not cache_path.exists()
+
+        find_similar(tmp_image_dir, mode="vector_only", threshold=0.95)
+        assert cache_path.exists()
