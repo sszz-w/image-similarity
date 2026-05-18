@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from .hash_engine import HashEngineConfig, PerceptualHashEngine, PairMatch
+from .hash_engine import HashEngineConfig, PerceptualHashEngine
 from .vector_engine import VectorEngineConfig, FeatureVectorEngine, VectorPairResult
 
 
