@@ -1,0 +1,29 @@
+[project]
+name = "image-sim"
+version = "0.1.0"
+description = "高效图片相似度两两匹配引擎：感知哈希快速筛选 + 特征向量精细比对"
+requires-python = ">=3.10"
+dependencies = [
+    "Pillow>=10.0",
+    "imagehash>=4.3",
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+]
+
+[project.scripts]
+image-sim = "src.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
